@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>보험컷AI · 30초 내 보험 스캔</title>
+<meta name="description" content="내 보험료가 새고 있을까? 30초 만에 보장 균형을 진단하고, 새는 보험료를 컷하는 AI 보험 스캔. 영업 전화 없이 이름·번호 없이 확인하세요.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0B0F19">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="보험컷AI">
+<meta property="og:title" content="보험컷AI · 30초 내 보험 스캔">
+<meta property="og:description" content="새는 보험료, AI로 30초 컷. 내 보장 균형을 무료로 진단해 보세요.">
+<meta property="og:image" content="https://mimh0332.github.io/bohumcut/og-image.png">
+<meta property="og:url" content="https://mimh0332.github.io/bohumcut/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #0B0F19;
+  --card: #151D2F;
+  --card-border: #23314E;
+  --primary: #06B6D4;
+  --primary-glow: rgba(6, 182, 212, 0.25);
+  --accent: #3B82F6;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --success: #10B981;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+.container { max-width: 440px; margin: 0 auto; padding: 18px 16px; }
+
+.header { text-align: center; padding: 16px 0 12px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(6, 182, 212, 0.14); color: var(--primary); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(6, 182, 212, 0.35); margin-bottom: 10px; }
+.title { font-size: 25px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; letter-spacing: -0.5px; }
+.title span { color: var(--primary); }
+.subtitle { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* Hero Lookup Box */
+.lookup-hero { background: linear-gradient(135deg, rgba(6, 182, 212, 0.16) 0%, rgba(59, 130, 246, 0.16) 100%); border: 1.5px solid var(--primary); border-radius: 18px; padding: 16px; margin-top: 14px; box-shadow: 0 8px 24px rgba(6, 182, 212, 0.15); }
+.lookup-hero-title { font-size: 15px; font-weight: 800; color: #FFF; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.lookup-hero-desc { font-size: 12px; color: #CBD5E1; line-height: 1.5; margin-bottom: 12px; }
+.lookup-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lookup-btn { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 13px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; text-decoration: none; transition: transform 0.1s; }
+.lookup-btn:active { transform: scale(0.97); }
+.lookup-btn.main, .lookup-btn.sub { background: #0F172A; color: #F8FAFC; border: 1px solid rgba(255,255,255,0.28); }
+.lookup-btn:hover { border-color: var(--primary); }
+.upload-bar { display: block; margin-top: 10px; background: rgba(15, 23, 42, 0.85); border: 1px dashed rgba(6, 182, 212, 0.5); border-radius: 10px; padding: 11px 12px; font-size: 12px; font-weight: 600; color: #E2E8F0; text-align: center; cursor: pointer; }
+
+.step-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px 16px; margin-top: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.section-label { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 6px; letter-spacing: 0.4px; }
+.question-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.chip-btn { background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); color: var(--text); padding: 12px 8px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: center; cursor: pointer; transition: all 0.18s; }
+.chip-btn.active { background: var(--primary); color: #000; border-color: var(--primary); font-weight: 800; box-shadow: 0 4px 12px var(--primary-glow); }
+
+.check-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); padding: 13px 14px; border-radius: 13px; margin-bottom: 8px; cursor: pointer; transition: all 0.18s; }
+.check-item.active { border-color: var(--primary); background: rgba(6, 182, 212, 0.1); }
+.check-item .name { font-size: 14px; font-weight: 700; }
+.check-item .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.check-item .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--card-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; }
+.check-item.active .box { background: var(--primary); border-color: var(--primary); color: #000; font-weight: 900; font-size: 13px; }
+
+.btn-primary { width: 100%; background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%); color: #000; border: none; padding: 16px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 16px; box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35); }
+.btn-primary:active { transform: scale(0.98); }
+.form-warn { display: none; color: #F87171; font-size: 13px; font-weight: 600; text-align: center; margin-top: 10px; }
+
+#resultScreen { display: none; }
+.score-box { text-align: center; padding: 20px 16px; background: linear-gradient(180deg, rgba(6, 182, 212, 0.12) 0%, rgba(21, 29, 47, 0.5) 100%); border-radius: 18px; border: 1px solid var(--card-border); margin-bottom: 16px; }
+.score-num { font-size: 46px; font-weight: 900; line-height: 1.1; margin: 8px 0; }
+.score-desc { font-size: 13px; color: #CBD5E1; line-height: 1.5; }
+
+.gauge-item { margin-bottom: 13px; }
+.gauge-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.gauge-bar-bg { width: 100%; height: 9px; background: #1E293B; border-radius: 999px; overflow: hidden; }
+.gauge-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+
+.alert-card { background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 16px; padding: 16px; margin: 16px 0; }
+.alert-card.ok { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.35); }
+.alert-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.alert-text { font-size: 13px; color: #E2E8F0; line-height: 1.6; }
+.highlight { color: #38BDF8; font-weight: 700; }
+
+.plan-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 18px; margin-bottom: 12px; position: relative; }
+.plan-card.best { border-color: var(--primary); box-shadow: 0 4px 20px rgba(6, 182, 212, 0.15); }
+.plan-badge { position: absolute; top: -10px; right: 14px; background: var(--primary); color: #000; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.plan-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.plan-price { font-size: 19px; font-weight: 900; color: var(--primary); margin-bottom: 10px; }
+.plan-features { font-size: 13px; color: #CBD5E1; line-height: 1.6; margin-bottom: 14px; }
+.plan-features li { list-style: none; margin-bottom: 4px; }
+.btn-select { width: 100%; background: #1E293B; border: 1px solid var(--card-border); color: var(--text); padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.plan-card.best .btn-select { background: var(--primary); color: #000; border-color: var(--primary); }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 1000; align-items: flex-end; justify-content: center; }
+.modal-sheet { background: #151D2F; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 24px 24px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--card-border); }
+.input-group { margin-bottom: 14px; }
+.input-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block; }
+.input-field { width: 100%; background: #0B0F19; border: 1px solid var(--card-border); border-radius: 12px; padding: 13px; color: #FFF; font-size: 15px; outline: none; }
+.input-field:focus { border-color: var(--primary); }
+select.input-field { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, #94A3B8 50%), linear-gradient(135deg, #94A3B8 50%, transparent 50%); background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+select.input-field option { color: #0B0F19; background: #FFFFFF; }
+
+.loading-overlay { display: none; position: fixed; inset: 0; background: rgba(11, 15, 25, 0.92); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.spinner { width: 42px; height: 42px; border: 4px solid #1E293B; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="scanScreen">
+    <div class="header">
+      <div class="badge">⚡ 30초 내 보험 AI 스캔</div>
+      <h1 class="title">새는 보험료, <span>AI로 30초 컷</span> ✂️</h1>
+      <p class="subtitle">영업 전화 NO · 이름/번호 없이 내 보장 균형만 쿨하게 확인해요</p>
+    </div>
+
+    <!-- Hero Lookup Section -->
+    <div class="lookup-hero">
+      <div class="lookup-hero-title">🔍 내 보험 뭐 들었는지 모를 땐?</div>
+      <div class="lookup-hero-desc">생명·손해보험협회 공식 조회로 1분 만에 내 가입 내역을 먼저 확인해 보세요!</div>
+      <div class="lookup-btn-row">
+        <a href="https://cont.insure.or.kr" target="_blank" rel="noopener" class="lookup-btn main">내보험찾아줌 ↗</a>
+        <a href="https://www.credit4u.or.kr" target="_blank" rel="noopener" class="lookup-btn sub">내보험다보여 ↗</a>
+      </div>
+      <div class="upload-bar">
+        📎 조회 결과 캡처는 상담 신청 후 카카오톡으로 보내주시면 더 정확하게 점검해 드려요
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="section-label">STEP 1. 기본 정보</div>
+      <div class="question-title">성별과 연령대를 골라주세요</div>
+      <div class="grid-2" id="genderGrid">
+        <div class="chip-btn" onclick="selectGroup('genderGrid', this, 'gender', '남성')">남성 🙋‍♂️</div>
+        <div class="chip-btn" onclick="selectGroup('genderGrid', this, 'gender', '여성')">여성 🙋‍♀️</div>
+      </div>
+      <div class="grid-3" id="ageGrid">
+        <div class="chip-btn" onclick="selectGroup('ageGrid', this, 'age', '20대')">20대</div>
+        <div class="chip-btn" onclick="selectGroup('ageGrid', this, 'age', '30대')">30대</div>
+        <div class="chip-btn" onclick="selectGroup('ageGrid', this, 'age', '40대+')">40대+</div>
+      </div>
+
+      <div class="section-label">STEP 2. 현재 가입된 보험</div>
+      <div class="question-title">가지고 계신 보험을 모두 눌러주세요 (없거나 모르면 아래 선택)</div>
+
+      <div class="check-item" onclick="toggleCheck(this, '실손의료비')">
+        <div><div class="name">실손의료비 (실비)</div><div class="desc">병원비 실지출 보상 (가장 기본)</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this, '3대진단비')">
+        <div><div class="name">암 · 뇌 · 심장 3대 진단비</div><div class="desc">큰 병 걸렸을 때 일시금 수령</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this, '수술비')">
+        <div><div class="name">질병 · 상해 수술비</div><div class="desc">수술할 때마다 반복 지급</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this, '운전자')">
+        <div><div class="name">운전자 보험</div><div class="desc">형사합의금 · 변호사선임비용</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this, '종신·사망')">
+        <div><div class="name">종신 · 정기 (사망보장)</div><div class="desc">사망 시 유족 위로금 (보험료 높음)</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" id="noneCheck" onclick="toggleExclusive(this, '미가입')">
+        <div><div class="name">아직 가입한 보험이 하나도 없어요</div><div class="desc">신규 가입 기준 필수 플랜 추천</div></div>
+        <div class="box">✓</div>
+      </div>
+      <div class="check-item" id="unknownCheck" onclick="toggleExclusive(this, '잘 모름')">
+        <div><div class="name">조회 전이라 잘 모르겠어요</div><div class="desc">연령·성별 권장 기준 대비로 스캔</div></div>
+        <div class="box">✓</div>
+      </div>
+
+      <div class="section-label" style="margin-top: 18px;">STEP 3. 현재 월 보험료</div>
+      <div class="question-title">매달 대략 얼마를 내고 계신가요?</div>
+      <div class="grid-2" id="payGrid">
+        <div class="chip-btn" onclick="selectGroup('payGrid', this, 'pay', '없음/5만원 이하')">없음 / 5만원 이하</div>
+        <div class="chip-btn" onclick="selectGroup('payGrid', this, 'pay', '5~10만원')">5~10만원</div>
+        <div class="chip-btn" onclick="selectGroup('payGrid', this, 'pay', '10~20만원')">10~20만원</div>
+        <div class="chip-btn" onclick="selectGroup('payGrid', this, 'pay', '20만원 이상')">20만원 이상</div>
+      </div>
+
+      <div class="form-warn" id="scanWarn">성별, 연령대, 가입 상태, 월 보험료를 모두 선택해 주세요!</div>
+      <button class="btn-primary" onclick="startScan()">⚡ 30초 AI 보장 스캔 결과 보기</button>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div style="font-size: 17px; font-weight: 700;">AI 보장 밸런스 스캔 중...</div>
+    <div style="font-size: 13px; color: var(--muted);" id="loadingText">선택하신 조건 기반 과부족 분석 중...</div>
+  </div>
+
+  <div id="resultScreen">
+    <div class="header">
+      <div class="badge" id="resultBadge">📊 AI 스캔 완료</div>
+      <h1 class="title" id="resultTitle">맞춤 보장 <span>정밀 진단 결과</span></h1>
+      <p class="subtitle" id="resultSubtitle"></p>
+    </div>
+
+    <div class="score-box">
+      <div style="font-size: 13px; font-weight: 700; color: var(--muted);" id="scoreLabel">종합 보장 균형 점수</div>
+      <div class="score-num" id="scoreValue"></div>
+      <div class="score-desc" id="scoreDesc"></div>
+    </div>
+
+    <div class="step-card" style="margin-top: 0;">
+      <div class="section-label">보장 항목별 충족률 (연령대 권장 기준 대비)</div>
+      <div id="gaugeList"></div>
+    </div>
+
+    <div id="leakAlert"></div>
+
+    <div style="font-size: 16px; font-weight: 800; margin: 20px 0 12px;">💡 AI 맞춤 추천 플랜 TOP 3</div>
+    <div id="planList"></div>
+
+    <button class="btn-primary" style="background: #1E293B; color: #FFF; border: 1px solid var(--card-border); margin-top: 8px;" onclick="restartScan()">🔄 조건 바꿔서 다시 스캔하기</button>
+  </div>
+
+  <div style="text-align:center; font-size:11px; color: var(--muted); line-height:1.8; padding: 26px 4px 10px;">
+    보험컷AI · 30초 보험 스캔<br>
+    이 페이지의 진단 결과는 입력하신 조건 기준의 참고용 안내이며, 실제 보장·보험료는 가입 시점과 상품에 따라 달라집니다.<br>
+    입력하신 정보는 무료 상담 목적 외에는 사용하지 않습니다.
+  </div>
+</div>
+
+<div class="modal-overlay" id="applyModal" onclick="closeModalOnBg(event)">
+  <div class="modal-sheet">
+    <div style="font-size: 18px; font-weight: 800; margin-bottom: 6px;">📩 1:1 맞춤 가입설계서 요청</div>
+    <div style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+      선택하신 <span id="modalPlanName" style="color: var(--primary); font-weight: 700;"></span> 기준으로, 두부 전문 설계사가 전산 가입설계서를 뽑아 보내드립니다.
+    </div>
+    <div id="modalForm">
+      <div class="input-group">
+        <label class="input-label">성함 또는 닉네임</label>
+        <input type="text" class="input-field" id="applyName" autocomplete="name" placeholder="예: 김민수">
+      </div>
+      <div class="input-group">
+        <label class="input-label">설계서 받으실 곳 (카카오톡 ID 또는 휴대폰 번호)</label>
+        <input type="text" class="input-field" id="applyContact" inputmode="text" placeholder="예: 010-1234-5678 또는 카톡 ID">
+      </div>
+      <div class="input-group">
+        <label class="input-label">현재 직업군 <span style="color: var(--primary);">*</span></label>
+        <select class="input-field" id="applyJob">
+          <option value="">선택해 주세요</option>
+          <option value="사무직">사무직</option>
+          <option value="현장·운전직">현장·운전직</option>
+          <option value="자영업">자영업</option>
+          <option value="프리랜서">프리랜서</option>
+          <option value="학생·주부">학생·주부</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label class="input-label">최근 5년 입원·수술·주요 질환 (선택)</label>
+        <input type="text" class="input-field" id="applyHistory" placeholder="없으시면 비워두세요 (없음으로 접수)">
+      </div>
+      <div class="input-group">
+        <label class="input-label">추가 요청사항 (선택)</label>
+        <input type="text" class="input-field" id="applyMemo" placeholder="예: 내보험찾아줌 PDF 첨부 완료 / 다음 달 가입 희망 등">
+      </div>
+      <div id="formError" style="display: none; color: #F87171; font-size: 13px; margin-bottom: 10px; font-weight: 600;">성함과 연락처를 모두 입력해 주세요.</div>
+      <button class="btn-primary" id="applySubmitBtn" style="margin-top: 8px;" onclick="submitApplication()">🚀 카톡으로 맞춤 설계안 받기</button>
+      <div style="font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 10px; text-align: center;">
+        입력하신 정보는 무료 가입설계 상담 목적으로만 사용되며, 상담 외 용도로 사용하거나 제3자에게 제공하지 않습니다.<br>신청 시 개인정보 수집·이용에 동의한 것으로 봅니다.
+      </div>
+      <button style="width: 100%; background: transparent; border: none; color: var(--muted); padding: 12px; margin-top: 6px; font-size: 13px; cursor: pointer;" onclick="closeModal()">닫기</button>
+    </div>
+    <div id="modalSuccess" style="display: none; text-align: center; padding: 16px 0;">
+      <div style="font-size: 40px; margin-bottom: 10px;">🎉</div>
+      <div style="font-size: 18px; font-weight: 800; margin-bottom: 8px;">요청이 접수되었어요!</div>
+      <div style="font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 18px;">
+        선택하신 스캔 결과와 플랜 정보가 함께 전달되었으며, 확인 후 카카오톡으로 1:1 맞춤 설계안을 보내드립니다.
+      </div>
+      <button class="btn-primary" style="background: #1E293B; color: #FFF; border: 1px solid var(--card-border);" onclick="closeModal()">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  gender: '',
+  age: '',
+  checked: [],
+  pay: '',
+  fileName: '',
+  selectedPlan: '',
+  score: 0,
+  grade: ''
+};
+
+// 고객 신청 → 구글 폼 자동 접수 (보험 상담 DB 파이프라인 입력구)
+const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSdGx03wfSc1b4wklc9wj4MVhXuXrwa4VunE4CjxpkrackFhtg/formResponse';
+const FORM_ENTRY = {
+  name: 'entry.2068462420',
+  contact: 'entry.2015099621',
+  profile: 'entry.946938409',
+  job: 'entry.647683232',
+  history: 'entry.1679224307',
+  pay: 'entry.1369079206',
+  interest: 'entry.188722140',
+  memo: 'entry.2144093613'
+};
+const PAY_LABEL = {
+  '없음/5만원 이하': '없음',
+  '5~10만원': '5~10만 원',
+  '10~20만원': '10~20만 원',
+  '20만원 이상': '20만 원 이상'
+};
+
+function selectGroup(gridId, el, key, val) {
+  document.querySelectorAll('#' + gridId + ' .chip-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state[key] = val;
+  document.getElementById('scanWarn').style.display = 'none';
+}
+
+function toggleCheck(el, name) {
+  ['noneCheck', 'unknownCheck'].forEach(id => {
+    const ex = document.getElementById(id);
+    if (ex.classList.contains('active')) ex.classList.remove('active');
+  });
+  state.checked = state.checked.filter(c => c !== '미가입' && c !== '잘 모름');
+
+  el.classList.toggle('active');
+  if (el.classList.contains('active')) {
+    if (!state.checked.includes(name)) state.checked.push(name);
+  } else {
+    state.checked = state.checked.filter(c => c !== name);
+  }
+  document.getElementById('scanWarn').style.display = 'none';
+}
+
+function toggleExclusive(el, name) {
+  el.classList.toggle('active');
+  if (el.classList.contains('active')) {
+    document.querySelectorAll('.check-item').forEach(item => {
+      if (item !== el) item.classList.remove('active');
+    });
+    state.checked = [name];
+  } else {
+    state.checked = [];
+  }
+  document.getElementById('scanWarn').style.display = 'none';
+}
+
+
+function startScan() {
+  if (!state.gender || !state.age || state.checked.length === 0 || !state.pay) {
+    document.getElementById('scanWarn').style.display = 'block';
+    return;
+  }
+  document.getElementById('loadingText').innerText = `${state.age} ${state.gender} 기준 보장 데이터 대조 중...`;
+  document.getElementById('loadingOverlay').style.display = 'flex';
+  setTimeout(() => {
+    document.getElementById('loadingText').innerText = '부족한 특약 및 과다 보험료 누수 계산 중...';
+  }, 600);
+  setTimeout(() => {
+    renderResult();
+    document.getElementById('loadingOverlay').style.display = 'none';
+    document.getElementById('scanScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 1200);
+}
+
+function renderResult() {
+  const has = (k) => state.checked.includes(k);
+  const isUnknown = has('잘 모름');
+  const isNone = has('미가입');
+
+  // Age price multiplier
+  const mult = state.age === '20대' ? 0.82 : (state.age === '30대' ? 1.0 : 1.38);
+  const fPrice = (base) => Math.round((base * mult) / 100) * 100;
+
+  let score = 0;
+  let scoreColor = 'var(--danger)';
+  let gradeText = '보장 공백';
+  let descText = '';
+
+  if (isNone) {
+    score = 0;
+    scoreColor = 'var(--danger)';
+    gradeText = '미가입';
+    descText = `${state.age} ${state.gender} 기준 꼭 필요한 핵심 보장부터 가성비 있게 세팅할 타이밍이에요.`;
+  } else if (isUnknown) {
+    score = 50;
+    scoreColor = 'var(--warning)';
+    gradeText = '미확인';
+    descText = `현재 월 ${state.pay} 지출 중이신데 내역 확인이 필요해요. '내보험찾아줌' 조회 후 첨부하시면 정확도가 올라갑니다.`;
+  } else {
+    if (has('실손의료비')) score += 30;
+    if (has('3대진단비')) score += 32;
+    if (has('수술비')) score += 20;
+    if (has('운전자')) score += 10;
+    if (has('종신·사망')) score += (state.age === '40대+' ? 8 : -10);
+    if ((state.pay === '10~20만원' || state.pay === '20만원 이상') && (!has('3대진단비') || !has('수술비'))) {
+      score -= 12;
+    }
+    score = Math.max(12, Math.min(98, score));
+    if (score >= 80) { scoreColor = 'var(--success)'; gradeText = '양호'; descText = '핵심 보장이 아주 탄탄해요! 중복·갱신형만 살짝 점검하면 완벽합니다.'; }
+    else if (score >= 55) { scoreColor = 'var(--warning)'; gradeText = '주의'; descText = '기본은 갖췄지만 빈 구멍이나 불필요한 지출이 섞여 있을 확률이 높아요.'; }
+    else { scoreColor = 'var(--danger)'; gradeText = '위험'; descText = '내시는 보험료 대비 정작 큰 병·수술 보장이 비어 있을 가능성이 커요.'; }
+  }
+
+  document.getElementById('resultSubtitle').innerText = `${state.age} ${state.gender} · 월 ${state.pay} 지출 기준 분석`;
+  document.getElementById('scoreValue').innerHTML = `<span style="color:${scoreColor}">${score}점</span> <span style="font-size:19px; color:${scoreColor}">${gradeText}</span>`;
+  document.getElementById('scoreDesc').innerText = descText;
+  state.score = score;
+  state.grade = gradeText;
+
+  // Dynamic bars
+  const bars = [
+    { name: '실손의료비', pct: isUnknown ? 50 : (has('실손의료비') ? 95 : 0), status: isUnknown ? '확인 필요' : (has('실손의료비') ? '적정' : '미가입 🚨'), color: isUnknown ? 'var(--warning)' : (has('실손의료비') ? 'var(--success)' : 'var(--danger)') },
+    { name: '암 · 뇌 · 심장 3대 진단비', pct: isUnknown ? 45 : (has('3대진단비') ? 85 : 15), status: isUnknown ? '확인 필요' : (has('3대진단비') ? '양호 (세부 한도 체크)' : '부족 ⚠️'), color: isUnknown ? 'var(--warning)' : (has('3대진단비') ? 'var(--primary)' : 'var(--danger)') },
+    { name: '질병 · 상해 수술비', pct: isUnknown ? 40 : (has('수술비') ? 90 : 10), status: isUnknown ? '확인 필요' : (has('수술비') ? '적정' : '부족 ⚠️'), color: isUnknown ? 'var(--warning)' : (has('수술비') ? 'var(--success)' : 'var(--warning)') },
+    { name: '운전자 (형사·벌금)', pct: isUnknown ? 30 : (has('운전자') ? 90 : 0), status: isUnknown ? '선택 확인' : (has('운전자') ? '적정' : '미가입'), color: has('운전자') ? 'var(--success)' : '#64748B' },
+    { name: '종신 · 사망 특약 (지출 비중)', pct: has('종신·사망') ? 100 : (isNone ? 0 : 20), status: has('종신·사망') ? '과다 지출 주의 ⚠️' : (isNone ? '해당 없음' : '적정'), color: has('종신·사망') ? 'var(--danger)' : '#64748B' }
+  ];
+
+  document.getElementById('gaugeList').innerHTML = bars.map(b => `
+    <div class="gauge-item">
+      <div class="gauge-header"><span>${b.name}</span><span style="color:${b.color}">${b.pct}% (${b.status})</span></div>
+      <div class="gauge-bar-bg"><div class="gauge-bar-fill" style="width:${b.pct}%; background:${b.color};"></div></div>
+    </div>
+  `).join('');
+
+  // Dynamic Leak / Diagnosis Alert
+  let alertHtml = '';
+  if (has('종신·사망') || ((state.pay === '10~20만원' || state.pay === '20만원 이상') && score < 70)) {
+    const leak = state.pay === '20만원 이상' ? '52,000원' : '35,000원';
+    const addCost = fPrice(26400).toLocaleString();
+    alertHtml = `
+      <div class="alert-card">
+        <div class="alert-title" style="color:#F87171;">✂️ 새는 보험료 컷(CUT) 진단</div>
+        <div class="alert-text">
+          • 현재 월 ${state.pay} 중 과도한 사망·적립·갱신 특약에서 <span class="highlight">월 약 ${leak}</span>이 누수 중일 확률이 높아요.<br>
+          • 부족한 핵심 보장을 비갱신으로 채워도 <span class="highlight">월 약 ${addCost}원</span> 수준이면 충분합니다.<br>
+          👉 불필요한 특약만 컷하면 <strong>오히려 매월 지출은 줄고 보장은 2배 단단해집니다.</strong>
+        </div>
+      </div>`;
+  } else if (isNone) {
+    alertHtml = `
+      <div class="alert-card ok">
+        <div class="alert-title" style="color:var(--primary);">💡 ${state.age} 첫 보험 가성비 세팅 진단</div>
+        <div class="alert-text">
+          • 기존 보험이 없어 중복 걱정 없이 가장 유리한 조건(비갱신·무해지환급형)으로 시작할 수 있어요.<br>
+          • ${state.age} ${state.gender} 기준 실비+3대진단비 핵심 세팅은 <span class="highlight">월 ${fPrice(48000).toLocaleString()}~${fPrice(65000).toLocaleString()}원</span> 선이면 충분합니다.
+        </div>
+      </div>`;
+  } else if (score >= 80) {
+    alertHtml = `
+      <div class="alert-card ok">
+        <div class="alert-title" style="color:var(--success);">✅ 보장 밸런스가 매우 좋아요!</div>
+        <div class="alert-text">
+          • 주요 담보는 잘 챙기셨어요. 다만 <strong>갱신형 비율</strong>과 <strong>뇌혈관·허혈성(포괄 보장) 범위</strong>만 1분 점검해 보시면 완벽합니다.
+        </div>
+      </div>`;
+  } else {
+    const fillCost = fPrice(24900).toLocaleString();
+    alertHtml = `
+      <div class="alert-card">
+        <div class="alert-title" style="color:#F87171;">⚠️ 빈자리 핀셋 보완이 필요해요</div>
+        <div class="alert-text">
+          • 기존 보험을 다 깰 필요는 없고, 비어 있는 <strong>${!has('3대진단비') ? '3대 진단비(암·뇌·심장)' : '수술비/운전자'}</strong>만 <span class="highlight">월 약 ${fillCost}원</span> 선으로 채우는 게 가장 가성비 좋아요.
+        </div>
+      </div>`;
+  }
+  document.getElementById('leakAlert').innerHTML = alertHtml;
+
+  // Dynamic TOP 3 Plans
+  const plans = [];
+  if (isNone) {
+    plans.push(
+      { badge: '🥇 1순위 추천', best: true, title: `${state.age} 실속 필수 풀세팅`, price: `월 ${fPrice(49800).toLocaleString()}원대`, items: ['실손의료비 + 암 3천 + 뇌·심장 2천만 원', '비갱신 20년납 90세 만기 가성비 설계', '불필요한 사망·입원일당 제외해 보험료 최소화'] },
+      { badge: '🥈 든든 보장형', best: false, title: '3대 질병 퍼펙트 플랜', price: `월 ${fPrice(68500).toLocaleString()}원대`, items: ['암 5천 + 뇌혈관 3천 + 허혈성심장 3천', '표적항암 + 1~5종 수술비 풀커버', `${state.age} ${state.gender} 가장 선호도 높은 완결형`] },
+      { badge: '🥉 초미니 입문형', best: false, title: '실비 + 최소 진단비 플랜', price: `월 ${fPrice(31000).toLocaleString()}원대`, items: ['당장 급한 실손의료비 + 주요 암 진단비', '사회초년생·고정비 최소화 희망 시 추천'] }
+    );
+  } else {
+    plans.push(
+      { badge: '🥇 1순위 추천', best: true, title: '빈자리 핀셋 보완 플랜', price: `월 ${fPrice(26400).toLocaleString()}원대`, items: [!has('3대진단비') ? '암·뇌혈관·허혈성 심장 진단비 집중 보완' : '뇌혈관·허혈성 한도 상향 + 1~5종 수술비', '기존 유지할 보험은 그대로 두고 부족분만 추가', '비갱신형 위주로 미래 보험료 인상 차단'] },
+      { badge: '🥈 지출 다이어트형', best: false, title: '새는 보험료 컷 리모델링', price: `월 -${fPrice(32000).toLocaleString()}원 절감`, items: ['과다 적립보험료·종신 사망특약 정리', '갱신형 특약을 비갱신형으로 안전 전환', '월 고정지출 줄이면서 핵심 보장은 유지'] },
+      { badge: '🥉 올인원 업그레이드', best: false, title: '3대 질병 + 수술비 완결형', price: `월 ${fPrice(41500).toLocaleString()}원대`, items: ['암 5천 + 뇌·심장 3천 + 표적항암 포함', '질병·상해 수술비 반복 보장 세팅', '전 보험사 비교 후 최저가 1군사 기준 산출'] }
+    );
+  }
+
+  document.getElementById('planList').innerHTML = plans.map(p => `
+    <div class="plan-card ${p.best ? 'best' : ''}">
+      <div class="plan-badge" style="${p.best ? '' : 'background:#3B82F6; color:#FFF;'}">${p.badge}</div>
+      <div class="plan-title">${p.title}</div>
+      <div class="plan-price">${p.price}</div>
+      <ul class="plan-features">${p.items.map(i => `<li>✓ ${i}</li>`).join('')}</ul>
+      <button class="btn-select" onclick="openApplyModal('${p.title} (${p.price})')">이 플랜으로 무료 맞춤 설계안 받기 📩</button>
+    </div>
+  `).join('');
+}
+
+function restartScan() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('scanScreen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openApplyModal(planName) {
+  state.selectedPlan = planName;
+  document.getElementById('modalPlanName').innerText = planName;
+  document.getElementById('modalForm').style.display = 'block';
+  document.getElementById('modalSuccess').style.display = 'none';
+  document.getElementById('formError').style.display = 'none';
+  document.getElementById('applyModal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('applyModal').style.display = 'none'; }
+function closeModalOnBg(e) { if (e.target.id === 'applyModal') closeModal(); }
+
+function interestTags() {
+  const map = {
+    '실손의료비': '실비',
+    '3대진단비': '암·뇌·심장 3대질병',
+    '운전자': '운전자',
+    '수술비': '기타',
+    '종신·사망': '기타',
+    '미가입': '전체 리모델링',
+    '잘 모름': '전체 리모델링'
+  };
+  const tags = [];
+  state.checked.forEach(c => { const t = map[c]; if (t && !tags.includes(t)) tags.push(t); });
+  return tags;
+}
+
+function buildMemo(customerMemo, history) {
+  const lines = [];
+  lines.push('[보험컷AI 웹 자동접수]');
+  lines.push(`· 스캔 조건: ${state.age} ${state.gender} / 월 ${state.pay}`);
+  lines.push(`· 진단 결과: ${state.score}점 ${state.grade}`);
+  lines.push(`· 현재 가입 보장: ${state.checked.length ? state.checked.join(', ') : '-'}`);
+  lines.push(`· 선택한 추천 플랜: ${state.selectedPlan || '-'}`);
+  if (state.fileName) lines.push(`· 첨부 파일명: ${state.fileName}`);
+  if (customerMemo) lines.push(`· 고객 요청: ${customerMemo}`);
+  return lines.join('\n');
+}
+
+function submitApplication() {
+  const name = document.getElementById('applyName').value.trim();
+  const contact = document.getElementById('applyContact').value.trim();
+  const job = document.getElementById('applyJob').value;
+  const history = document.getElementById('applyHistory').value.trim();
+  const memo = document.getElementById('applyMemo').value.trim();
+  const errEl = document.getElementById('formError');
+
+  let errMsg = '';
+  if (!name || !contact) errMsg = '성함과 연락처를 모두 입력해 주세요.';
+  else if (!job) errMsg = '현재 직업군을 선택해 주세요.';
+  if (errMsg) { errEl.innerText = errMsg; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+
+  const historyText = history || '없음';
+  const memoText = buildMemo(memo, historyText);
+
+  // 백업: 브라우저에도 남겨 둔다
+  try {
+    localStorage.setItem('last_insurance_lead', JSON.stringify({
+      date: new Date().toISOString(), name, contact, job, history: historyText, memo,
+      plan: state.selectedPlan, gender: state.gender, age: state.age,
+      pay: state.pay, checked: state.checked, score: state.score, grade: state.grade,
+      fileName: state.fileName
+    }));
+  } catch (e) {}
+
+  // 실제 전송: 구글 폼(상담 DB 파이프라인)으로 POST
+  const body = new URLSearchParams();
+  body.append(FORM_ENTRY.name, name);
+  body.append(FORM_ENTRY.contact, contact);
+  body.append(FORM_ENTRY.profile, `${state.age} / ${state.gender}`);
+  body.append(FORM_ENTRY.job, job);
+  body.append(FORM_ENTRY.history, historyText);
+  body.append(FORM_ENTRY.pay, PAY_LABEL[state.pay] || '잘 모름');
+  interestTags().forEach(t => body.append(FORM_ENTRY.interest, t));
+  body.append(FORM_ENTRY.memo, memoText);
+  body.append('fvv', '1');
+  body.append('pageHistory', '0');
+
+  const btn = document.getElementById('applySubmitBtn');
+  btn.disabled = true;
+  btn.innerText = '전송 중...';
+
+  const done = () => {
+    btn.disabled = false;
+    btn.innerText = '🚀 카톡으로 맞춤 설계안 받기';
+    document.getElementById('modalForm').style.display = 'none';
+    document.getElementById('modalSuccess').style.display = 'block';
+  };
+  const fail = () => {
+    btn.disabled = false;
+    btn.innerText = '🚀 카톡으로 맞춤 설계안 받기';
+    errEl.innerText = '전송이 되지 않았어요. 잠시 후 다시 눌러 주시거나 카카오톡으로 편하게 남겨 주세요.';
+    errEl.style.display = 'block';
+  };
+
+  fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: body })
+    .then(done)
+    .catch(fail);
+}
+</script>
+</body>
+</html>
