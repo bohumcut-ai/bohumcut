@@ -854,7 +854,7 @@ function renderResult() {
   let alertHtml = '';
   if (has('종신·사망') || ((state.pay === '10~20만원' || state.pay === '20만원 이상') && score < 70)) {
     const leak = state.pay === '20만원 이상' ? '52,000원' : '35,000원';
-    const addCost = fPrice(26400).toLocaleString();
+    const addCost = fPrice(42000).toLocaleString();
     alertHtml = `
       <div class="alert-card">
         <p class="alert-title">새는 보험료 컷(CUT) 진단</p>
@@ -870,7 +870,7 @@ function renderResult() {
         <p class="alert-title">${state.age} 첫 보험 가성비 세팅 진단</p>
         <div class="alert-text">
           <p>기존 보험이 없어 중복 걱정 없이 가장 유리한 조건(비갱신·무해지환급형)으로 시작할 수 있어요.</p>
-          <p>${state.age} ${state.gender} 기준 실비+3대진단비 핵심 세팅은 <span class="highlight">월 ${fPrice(48000).toLocaleString()}~${fPrice(65000).toLocaleString()}원</span> 선이면 충분합니다.</p>
+          <p>${state.age} ${state.gender} 기준 실비+3대진단비 핵심 세팅은 <span class="highlight">월 ${fPrice(48000).toLocaleString()}~${fPrice(86000).toLocaleString()}원</span> 선이면 충분합니다.</p>
         </div>
       </div>`;
   } else if (score >= 80) {
@@ -882,7 +882,7 @@ function renderResult() {
         </div>
       </div>`;
   } else {
-    const fillCost = fPrice(24900).toLocaleString();
+    const fillCost = fPrice(42000).toLocaleString();
     alertHtml = `
       <div class="alert-card">
         <p class="alert-title">빈자리 핀셋 보완이 필요해요</p>
@@ -897,15 +897,15 @@ function renderResult() {
   const plans = [];
   if (isNone) {
     plans.push(
-      { badge: '1순위 추천', best: true, title: `${state.age} 실속 필수 풀세팅`, price: `월 ${fPrice(49800).toLocaleString()}원대`, items: ['실손의료비 + 암 3천 + 뇌·심장 2천만 원', '비갱신 20년납 90세 만기 가성비 설계', '불필요한 사망·입원일당 제외해 보험료 최소화'] },
-      { badge: '2순위 든든 보장형', best: false, title: '3대 질병 퍼펙트 플랜', price: `월 ${fPrice(68500).toLocaleString()}원대`, items: ['암 5천 + 뇌혈관 3천 + 허혈성심장 3천', '표적항암 + 1~5종 수술비 풀커버', `${state.age} ${state.gender} 가장 선호도 높은 완결형`] },
-      { badge: '3순위 초미니 입문형', best: false, title: '실비 + 최소 진단비 플랜', price: `월 ${fPrice(31000).toLocaleString()}원대`, items: ['당장 급한 실손의료비 + 주요 암 진단비', '사회초년생·고정비 최소화 희망 시 추천'] }
+      { badge: '1순위 추천', best: true, title: `${state.age} 실속 필수 풀세팅`, price: `월 ${fPrice(86000).toLocaleString()}원대`, items: ['실손의료비 + 암 3천 + 뇌·심장 2천만 원', '비갱신 20년납 90세 만기 가성비 설계', '불필요한 사망·입원일당 제외해 보험료 최소화'] },
+      { badge: '2순위 든든 보장형', best: false, title: '3대 질병 퍼펙트 플랜', price: `월 ${fPrice(128000).toLocaleString()}원대`, items: ['암 5천 + 뇌혈관 3천 + 허혈성심장 3천', '표적항암 + 1~5종 수술비 풀커버', `${state.age} ${state.gender} 가장 선호도 높은 완결형`] },
+      { badge: '3순위 초미니 입문형', best: false, title: '실비 + 최소 진단비 플랜', price: `월 ${fPrice(48000).toLocaleString()}원대`, items: ['당장 급한 실손의료비 + 주요 암 진단비', '사회초년생·고정비 최소화 희망 시 추천'] }
     );
   } else {
     plans.push(
-      { badge: '1순위 추천', best: true, title: '빈자리 핀셋 보완 플랜', price: `월 ${fPrice(26400).toLocaleString()}원대`, items: [!has('3대진단비') ? '암·뇌혈관·허혈성 심장 진단비 집중 보완' : '뇌혈관·허혈성 한도 상향 + 1~5종 수술비', '기존 유지할 보험은 그대로 두고 부족분만 추가', '비갱신형 위주로 미래 보험료 인상 차단'] },
+      { badge: '1순위 추천', best: true, title: '빈자리 핀셋 보완 플랜', price: `월 ${fPrice(42000).toLocaleString()}원대`, items: [!has('3대진단비') ? '암·뇌혈관·허혈성 심장 진단비 집중 보완' : '뇌혈관·허혈성 한도 상향 + 1~5종 수술비', '기존 유지할 보험은 그대로 두고 부족분만 추가', '비갱신형 위주로 미래 보험료 인상 차단'] },
       { badge: '2순위 지출 다이어트형', best: false, title: '새는 보험료 컷 리모델링', price: `월 -${fPrice(32000).toLocaleString()}원 절감`, items: ['과다 적립보험료·종신 사망특약 정리', '갱신형 특약을 비갱신형으로 안전 전환', '월 고정지출 줄이면서 핵심 보장은 유지'] },
-      { badge: '3순위 올인원 업그레이드', best: false, title: '3대 질병 + 수술비 완결형', price: `월 ${fPrice(41500).toLocaleString()}원대`, items: ['암 5천 + 뇌·심장 3천 + 표적항암 포함', '질병·상해 수술비 반복 보장 세팅', '전 보험사 비교 후 최저가 1군사 기준 산출'] }
+      { badge: '3순위 올인원 업그레이드', best: false, title: '3대 질병 + 수술비 완결형', price: `월 ${fPrice(118000).toLocaleString()}원대`, items: ['암 5천 + 뇌·심장 3천 + 표적항암 포함', '질병·상해 수술비 반복 보장 세팅', '전 보험사 비교 후 최저가 1군사 기준 산출'] }
     );
   }
 
